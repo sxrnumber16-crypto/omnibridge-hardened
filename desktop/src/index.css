@@ -1,0 +1,247 @@
+@import "tailwindcss";
+
+/*
+ * OmniBridge desktop design system.
+ *
+ * Built with the same UI stack OpenCode uses (SolidJS + TypeScript +
+ * Tailwind CSS in a Tauri shell) and following its design language:
+ * neutral ink ramp, hairline alpha borders, one restrained blue
+ * accent, grouped-card settings rows, quiet list rows. Token values
+ * match our ForgeAgent app, which was built to that standard.
+ * OmniBridge keeps its own name, branding and code.
+ *
+ * Token roles (dark): ink-950 deep frame · ink-900 panel base ·
+ * ink-850 layer-01 cards · ink-800 layer-02 raised · ink-750 layer-03 ·
+ * ink-700 layer-04 · ink-600 faint text · ink-400 muted text ·
+ * ink-100 base text.
+ */
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", ui-sans-system, system-ui, -apple-system,
+    "Segoe UI", "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace,
+    "SF Mono", "Cascadia Code", Consolas, monospace;
+
+  --color-ink-950: #080808;
+  --color-ink-900: #161616;
+  --color-ink-850: #242424;
+  --color-ink-800: #2e2e2e;
+  --color-ink-750: #3a3a3a;
+  --color-ink-700: #5c5c5c;
+  --color-ink-600: #808080;
+  --color-ink-400: #aeaeae;
+  --color-ink-300: #dbdbdb;
+  --color-ink-200: #eeeeee;
+  --color-ink-100: #fafafa;
+
+  /* Single restrained accent (blue). */
+  --color-ember-300: #c3d4fd;
+  --color-ember-400: #a2bcff;
+  --color-ember-500: #3b5cf6;
+  --color-ember-600: #3250df;
+
+  --color-mint-400: #6bd586;
+  --color-rose-400: #f17471;
+  --color-gold-400: #f2cf76;
+
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-soft: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.2);
+  --color-danger-bg: #461516;
+  --color-warning-bg: #4b4025;
+  --color-success-bg: #14361d;
+  --color-info-bg: #021945;
+}
+
+:root {
+  --v2-background-bg-layer-04: #5c5c5c;
+  --v2-alpha-light-0: rgb(255 255 255 / 0);
+  --v2-alpha-light-10: rgb(255 255 255 / 0.1);
+  --v2-alpha-light-20: rgb(255 255 255 / 0.2);
+  --v2-elevation-elements: 0 0.5px 0.5px 0 rgb(0 0 0 / 0.4);
+  --v2-elevation-raised:
+    0 0 0 0.5px rgb(0 0 0 / 0.12), 0 1px 2px -1px rgb(0 0 0 / 0.08),
+    0 2px 4px 0 rgb(0 0 0 / 0.04);
+  --v2-elevation-overlay:
+    0 0 0 0.5px rgb(0 0 0 / 0.12), 0 8px 16px 0 rgb(0 0 0 / 0.08),
+    0 16px 32px 0 rgb(0 0 0 / 0.04);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-ink-950 font-sans text-ink-100 antialiased;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(128 128 128 / 0.45) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgb(128 128 128 / 0.45);
+  border-radius: 4px;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.view-enter {
+  animation: view-in 160ms ease-out;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  border: 2px solid rgb(255 255 255 / 0.25);
+  border-top-color: currentColor;
+  animation: spin 700ms linear infinite;
+  vertical-align: -2px;
+}
+
+.shadow-raised {
+  box-shadow: var(--v2-elevation-raised);
+}
+.shadow-overlay {
+  box-shadow: var(--v2-elevation-overlay);
+}
+
+/* Grouped-card settings list (OpenCode settings pattern). */
+.settings-list {
+  border-radius: 8px;
+  background-color: var(--color-ink-850);
+  padding-inline: 20px;
+  box-shadow: inset 0 0 0 0.5px var(--color-line-soft);
+}
+.settings-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 16px;
+  padding-block: 16px;
+  border-bottom: 0.5px solid var(--color-line);
+}
+.settings-row:last-child {
+  border-bottom: none;
+}
+.settings-row[data-align="start"] {
+  align-items: flex-start;
+}
+.settings-row-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+.settings-row-title {
+  font-size: 13px;
+  font-weight: 530;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  color: var(--color-ink-100);
+}
+.settings-row-desc {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--color-ink-400);
+}
+.settings-row-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+/* Provider avatar chip. */
+.ob-avatar {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 4px;
+  font-weight: 530;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.05px;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 4px rgb(0 0 0 / 0.2);
+  user-select: none;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0) 100%),
+    var(--avatar-bg, #5c5c5c);
+  box-shadow: inset 0 0 0 0.5px var(--avatar-border, #3a3a3a);
+}
+.ob-avatar[data-variant="blue"] { --avatar-bg: #263fa9; --avatar-border: #7698fd; }
+.ob-avatar[data-variant="green"] { --avatar-bg: #196130; --avatar-border: #49c970; }
+.ob-avatar[data-variant="purple"] { --avatar-bg: #361f83; --avatar-border: #7152f4; }
+.ob-avatar[data-variant="gray"] { --avatar-bg: #5c5c5c; --avatar-border: #aeaeae; }
+
+/* Inline code chips inside guide/warning copy. */
+.rich code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--color-ink-800);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  color: var(--color-ink-200);
+}
+.rich strong {
+  color: var(--color-ink-100);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-enter,
+  .pulse-dot,
+  .spinner {
+    animation: none;
+  }
+  * {
+    transition: none !important;
+  }
+}
