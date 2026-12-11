@@ -53,6 +53,23 @@ def _require_admin(request: Request) -> None:
         raise HTTPException(status_code=401, detail="Admin login required.")
 
 
+async def _is_admin_or_api_key(request: Request) -> bool:
+    """Admin session, or a valid OmniBridge API key (Bearer / x-api-key)."""
+    if _is_admin(request):
+        return True
+    auth_header = request.headers.get("Authorization", "")
+    api_key_header = request.headers.get("x-api-key") or request.headers.get("anthropic-api-key")
+    token = ""
+    if auth_header.startswith("Bearer "):
+        token = auth_header[7:].strip()
+    elif api_key_header:
+        token = api_key_header.strip()
+    if token:
+        from app.database import validate_api_key
+        return await validate_api_key(token)
+    return False
+
+
 # ── Auth ─────────────────────────────────────────────────────────────────────
 
 class LoginRequest(BaseModel):
@@ -316,6 +333,74 @@ async def delete_key(key_id: int, request: Request):
     _require_admin(request)
     await revoke_api_key(key_id)
     return {"revoked": key_id}
+
+
+# ── Extension pairing ────────────────────────────────────────────────────────
+# One-click pairing for the Chrome extension: the desktop app (admin
+# session) asks for a short-lived 6-digit code, the user types it into
+# the extension, and the extension exchanges it for its own API key.
+# Codes are single-use, expire after 5 minutes, allow at most 5 claim
+# attempts, and only their hash is kept in memory. The claim endpoint
+# needs no auth because the server binds 127.0.0.1 only and the code
+# itself is the credential. Codes/keys are never logged.
+
+import hashlib as _hashlib
+
+_PAIR_TTL_SECONDS = 300
+_PAIR_MAX_ATTEMPTS = 5
+# code_hash -> {"expires_at": float, "attempts": int}
+_pair_codes: Dict[str, Dict[str, Any]] = {}
+
+
+def _pair_hash(code: str) -> str:
+    return _hashlib.sha256(code.encode()).hexdigest()
+
+
+def _prune_pair_codes(now: float) -> None:
+    for h in [h for h, v in _pair_codes.items() if v["expires_at"] <= now]:
+        _pair_codes.pop(h, None)
+
+
+@router.post("/admin/api/pair/start")
+async def pair_start(request: Request):
+    if not await _is_admin_or_api_key(request):
+        raise HTTPException(status_code=401, detail="Unauthorized: requires admin session or valid API key.")
+    now = time.time()
+    _prune_pair_codes(now)
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    _pair_codes[_pair_hash(code)] = {
+        "expires_at": now + _PAIR_TTL_SECONDS,
+        "attempts": 0,
+    }
+    return {"code": code, "expires_in": _PAIR_TTL_SECONDS}
+
+
+class PairClaimRequest(BaseModel):
+    code: str
+
+
+@router.post("/admin/api/pair/claim")
+async def pair_claim(body: PairClaimRequest):
+    now = time.time()
+    _prune_pair_codes(now)
+    code = (body.code or "").strip()
+    entry = _pair_codes.get(_pair_hash(code)) if code.isdigit() and len(code) == 6 else None
+    if entry is None:
+        # Count the failed attempt against every live code so guessing
+        # burns the budget quickly, then reject generically.
+        for h in list(_pair_codes):
+            _pair_codes[h]["attempts"] += 1
+            if _pair_codes[h]["attempts"] >= _PAIR_MAX_ATTEMPTS:
+                _pair_codes.pop(h, None)
+        raise HTTPException(status_code=401, detail="Invalid or expired pairing code.")
+    if entry["attempts"] >= _PAIR_MAX_ATTEMPTS:
+        _pair_codes.pop(_pair_hash(code), None)
+        raise HTTPException(status_code=401, detail="Invalid or expired pairing code.")
+    # Single-use: consume before issuing the key.
+    _pair_codes.pop(_pair_hash(code), None)
+    result = await create_api_key("Chrome Extension")
+    logger.info("Chrome extension paired; issued a dedicated API key.")
+    return {"api_key": result["key"]}
 
 
 # ── Playground passthrough ──────────────────────────────────────────────────
