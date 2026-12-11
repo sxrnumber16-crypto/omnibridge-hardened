@@ -35,6 +35,42 @@ Chrome extension: load `chrome-extension/` as an unpacked extension, set the
 server URL to `http://127.0.0.1:8000`, paste an API key you created, and only
 then enable auto-sync if you want it.
 
+## Desktop app
+
+A Tauri 2 desktop app (`desktop/`) wraps the hardened server so non-technical
+users never touch a terminal, `.env`, or pip. The Python server is bundled as
+a sidecar binary (`omnibridge-server`, built with PyInstaller from
+`desktop/server_launcher.py`); the app spawns it on `127.0.0.1:8000` with a
+generated `ADMIN_SECRET_KEY` and stores its config + database in the OS
+app-data directory.
+
+- **First-run wizard** (Bangla + English, Bangla default): welcome screen with
+  a clear account-ban warning (throwaway account only) → set admin password
+  (12+ chars) → add a Gemini account with a step-by-step cookie guide
+  (`__Secure-1PSID` / `__Secure-1PSIDTS` from DevTools, skippable) → create an
+  API key and copy the Base URL (`http://127.0.0.1:8000/v1`) + key, with short
+  Cursor/ForgeAgent instructions.
+- **Main screen:** server status (polled every 3s), Start/Stop, Open
+  Dashboard, account list (masked credentials), add-Gemini form, create API
+  key, Base URL with copy button, ban-warning footer.
+- **System tray:** closing the window hides it to the tray and the server
+  keeps running; tray menu has Show / Start Server / Stop Server / Quit
+  (Quit stops the server). On later launches the server auto-starts.
+- All hardening above still applies: no default keys/passwords, encrypted
+  credentials at rest, localhost-only binding, auth on `/google/*`. The app
+  config file (`config.json` in the app-data dir) holds the admin password
+  and secret key so the app can start/log in to the server — keep that
+  directory private.
+
+**Building the Windows installer:** GitHub Actions workflow
+`.github/workflows/desktop.yml` (manual `workflow_dispatch`, or push a tag
+like `desktop-v1.0.0`). It builds the PyInstaller sidecar, runs
+`npx tauri build` on `windows-latest`, uploads the NSIS/MSI installers as
+workflow artifacts, and on tag builds also publishes them as a GitHub
+Release. Local dev: `cd desktop && npm install && npm run tauri dev`
+(requires the sidecar binary in `desktop/src-tauri/binaries/`, named with the
+target-triple suffix, e.g. `omnibridge-server-x86_64-pc-windows-msvc.exe`).
+
 ## Warnings (unchanged from upstream reality)
 
 - This uses web session cookies, not official APIs. That is outside
