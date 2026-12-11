@@ -1,331 +1,256 @@
----
-title: OmniBridge AI Proxy
-emoji: ⚡
-colorFrom: indigo
-colorTo: purple
-sdk: docker
-app_port: 8000
-pinned: false
----
+<div align="center">
 
 # OmniBridge
 
-<div align="center">
-<img src="docs/banner.png" alt="Free Gemini Pro API" width="100%">
+**Turn your Gemini, ChatGPT, and DeepSeek web accounts into a local API
+your tools can actually use.**
 
-<br>
-<a href="README.fa.md"><strong>🇮🇷 برای مطالعه راهنمای فارسی اینجا کلیک کنید</strong></a>
-<br>
+OpenAI-compatible and Anthropic-compatible endpoints, running entirely on
+your own computer — with a desktop app, one-click browser pairing, and
+credentials encrypted at rest.
 
-[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.111+-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![Tests](https://img.shields.io/badge/Tests-59%2F59%20Passed-brightgreen?style=flat-square&logo=pytest)](tests/test_app.py)
-[![Telegram](https://img.shields.io/badge/Telegram-Config__Vortex55-blue?style=flat-square&logo=telegram)](https://t.me/Config_Vortex55)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker&logoColor=white)](Dockerfile)
-[![OpenAI Compatible](https://img.shields.io/badge/API-OpenAI%20Compatible-412991?style=flat-square)](https://platform.openai.com/docs/api-reference)
-[![Anthropic Compatible](https://img.shields.io/badge/API-Anthropic%20Compatible-D97706?style=flat-square)](https://docs.anthropic.com)
+[![Release](https://img.shields.io/github/v/release/sxrnumber16-crypto/omnibridge-hardened?style=flat-square&color=3b5cf6)](https://github.com/sxrnumber16-crypto/omnibridge-hardened/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
+[![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square&logo=windows&logoColor=white)](https://github.com/sxrnumber16-crypto/omnibridge-hardened/releases)
+[![Built with Tauri](https://img.shields.io/badge/Built%20with-Tauri%202-FFC131?style=flat-square&logo=tauri&logoColor=white)](desktop/)
+[![SolidJS + TypeScript + Tailwind](https://img.shields.io/badge/UI-SolidJS%20%2B%20TypeScript%20%2B%20Tailwind-2C4F7C?style=flat-square&logo=solid&logoColor=white)](desktop/)
 
-**A high-performance, self-hosted AI proxy server that translates Google Gemini, DeepSeek (V3 & R1 with automatic PoW solver), and ChatGPT web sessions into fully OpenAI-compatible and Anthropic-compatible API endpoints — complete with real-time `reasoning_content` (thinking) streams and a beautiful Persian admin dashboard.**
-
-<br>
-<img src="docs/dashboard_panel.jpg" alt="Admin Dashboard" width="100%">
-<br><br>
-
-**📢 Official Telegram Channel:** [@Config_Vortex55](https://t.me/Config_Vortex55)
-
-[Features](#-features) · [Quick Start](#-quick-start) · [API Reference](#-api-reference) · [Admin Dashboard](#️-admin-dashboard) · [Deploy](#-one-click-deploy)
+![OmniBridge dashboard](docs/screenshots/main.png)
 
 </div>
+
+> **বাংলায় সংক্ষেপে:** OmniBridge দিয়ে আপনার Gemini, ChatGPT আর DeepSeek
+> ওয়েব অ্যাকাউন্টকে নিজের কম্পিউটারেই একটা API বানিয়ে ফেলা যায়, যেটা
+> ForgeAgent, Cursor-এর মতো টুলে সরাসরি ব্যবহার করা যায়। Cookie বের করতে
+> DevTools ঘাঁটতে হবে না — Chrome extension-এ ৬ সংখ্যার pairing code বসালেই
+> এক ক্লিকে সব চলে আসে। সবকিছু আপনার নিজের মেশিনেই থাকে, বাইরে কিছু যায় না।
+> তবে সতর্কতা: এটা ওয়েব session cookie ব্যবহার করে, তাই মূল অ্যাকাউন্ট নয়,
+> আলাদা throwaway অ্যাকাউন্ট ব্যবহার করুন।
 
 ---
 
-## ✨ Features
+## Why OmniBridge?
 
-| Feature | Details |
-|---------|---------|
-| 🌐 **Multi-Provider Engine** | Seamlessly proxy **Google Gemini**, **DeepSeek (V3 & R1)**, and **ChatGPT** |
-| 🧩 **Chrome Extension** | Auto-Sync Chrome Extension for zero-maintenance Gemini & ChatGPT cookie rotation |
-| 👑 **Gemini 4 Argon & Hydrogen** | Support for Gemini 4 Argon (Experimental), Hydrogen, and Dual-Tier Leader-Worker orchestration |
-| 🛠️ **Agentic Tool Calling** | Robust bracket parsing & full JSON Schema injection for multi-turn AI tool calling |
-| 🧠 **DeepSeek PoW Solver** | Pure-Python 23-round Keccak-f[1600] solver handles `DeepSeekHashV1` automatically |
-| 💡 **Reasoning Stream** | Real-time `reasoning_content` thinking tokens for DeepSeek-R1 and Gemini Extended |
-| 🤝 **OpenAI Compatible** | Drop-in replacement for `POST /v1/chat/completions` and `GET /v1/models` |
-| 🔶 **Anthropic Compatible** | Dual `POST /v1/messages` and `POST /anthropic/v1/messages` support |
-| 🌊 **Real-time Streaming** | Token-by-token SSE streaming preserving 100% of formatting, indentation, and spaces |
-| 🔒 **TLS Fingerprinting** | `curl-cffi` Chrome-120 impersonation — bypasses bot detection |
-| 🔄 **Account Pooling** | Round-robin load balancing + automatic cooldown failover across all accounts |
-| 🍪 **Cookie Auto-Refresh** | Background task validates & refreshes session cookies automatically |
-| 🗝️ **API Key Auth** | Generate/revoke `sk-omni-...` keys with full audit trail |
-| 📊 **Admin Dashboard** | Glassmorphic dark-mode Persian UI with live traffic charts and playground |
-| 🧪 **59 Automated Tests** | 100% passing test coverage (`59/59`) across routes, engines, tool calling, and proxies |
-| 🖼️ **Multi-modal** | Image input support via Gemini Vision models |
-| 🐋 **Docker Ready** | Multi-stage Dockerfile + compose + Render Blueprint |
-
-## 🏗️ Architecture
+Plenty of tools — coding agents, chat clients, automation scripts — speak
+the OpenAI or Anthropic API format. OmniBridge sits between those tools and
+the AI accounts you already have in your browser:
 
 ```
-┌─────────────────────────────────────────────────────┐
-│                    OmniBridge                       │
-│                                                     │
-│  ┌──────────┐    ┌──────────────────────────────┐   │
-│  │ OpenAI   │    │         FastAPI App          │   │
-│  │ /v1/...  │───▶│                              │   │
-│  └──────────┘    │  ┌────────────────────────┐  │   │
-│  ┌──────────┐    │  │    Gemini Engine       │  │   │
-│  │Anthropic │───▶│  │  + Account Pool        │  │   │
-│  │ /anth... │    │  │  + Cookie Auto-Refresh │  │   │
-│  └──────────┘    │  └────────────────────────┘  │   │
-│  ┌──────────┐    │         │                    │   │
-│  │  Admin   │───▶│         ▼                    │   │
-│  │  /admin  │    │  SQLite (aiosqlite) DB       │   │
-│  └──────────┘    └──────────────────────────────┘   │
-└─────────────────────────────────────────────────────┘
+Your tool (ForgeAgent / Cursor / script)
+        │  OpenAI or Anthropic API format
+        ▼
+OmniBridge  ──  http://127.0.0.1:8000  (your computer only)
+        │  web session cookies, encrypted at rest
+        ▼
+Gemini  ·  ChatGPT  ·  DeepSeek
 ```
 
-## 🚀 Quick Start
+No cloud middleman. No telemetry. The server binds to `127.0.0.1` and
+nothing leaves your machine except the requests to the AI providers
+themselves.
 
-### Local (Python 3.11+)
+## Features
+
+- **Desktop app for Windows** — a real native app (Tauri 2 shell,
+  SolidJS + TypeScript + Tailwind CSS UI) with a guided first-run wizard,
+  system-tray controls, and a Bangla/English interface.
+- **One-click account pairing** — the companion Chrome extension
+  (**OmniBridge Connect**) connects with a 6-digit pairing code shown in
+  the app. One button sends your Gemini and ChatGPT session cookies to the
+  app. No DevTools, no copying cookie values by hand.
+- **Encrypted credential storage** — account cookies/tokens are
+  Fernet-encrypted in the local SQLite database with a key derived from
+  your secret. Open the database file and you see ciphertext, not sessions.
+- **No default keys, no default passwords** — the server refuses to start
+  with a weak or missing admin password/secret. Nothing is pre-seeded for
+  someone else to walk in with.
+- **Localhost-only by default** — binds `127.0.0.1`, CORS restricted to
+  local origins. Your API is not exposed to your network unless you
+  deliberately change that.
+- **Account pooling & failover** — add multiple accounts per provider; if
+  one hits a limit or fails, requests roll over to the next.
+- **Streaming + tool calling** — token streaming, reasoning/thinking
+  streams where the provider exposes them, and OpenAI-style function/tool
+  calls for agentic tools.
+- **Admin dashboard** — a web UI for accounts, API keys, and request logs,
+  opened straight from the desktop app.
+- **Auto-sync (opt-in)** — after pairing, you can let the extension refresh
+  cookies automatically when they rotate. Off by default; you decide.
+
+## Supported AIs
+
+| AI | How to connect | Notes |
+|---|---|---|
+| **Google Gemini** | Chrome extension pairing, or paste cookies manually in the app | Model availability depends on your account |
+| **ChatGPT** | Chrome extension pairing | Session token is synced by the extension |
+| **DeepSeek** | Paste your token in the admin dashboard | `deepseek-chat` (V3) and `deepseek-reasoner` (R1) |
+
+More web-cookie AI engines are planned — the provider layer is built to
+grow. Requests and suggestions are welcome in
+[Issues](https://github.com/sxrnumber16-crypto/omnibridge-hardened/issues).
+
+## Quick start
+
+### Option A — Desktop app (recommended, Windows)
+
+1. Download the installer (`.exe`) **and** `omnibridge-chrome-extension.zip`
+   from the [latest release](https://github.com/sxrnumber16-crypto/omnibridge-hardened/releases).
+2. Run the installer and open **OmniBridge**. The wizard walks you through:
+   choosing an admin password → connecting an account → creating your
+   first API key.
+3. To connect Gemini/ChatGPT the easy way:
+   - Unzip the extension, open `chrome://extensions` in Chrome, enable
+     **Developer mode**, click **Load unpacked**, and select the unzipped
+     folder. (Chrome requires this path for extensions outside the Web
+     Store.)
+   - Make sure you're logged in to Gemini (and/or ChatGPT) in that Chrome.
+   - In the app wizard, note the **6-digit pairing code**, open the
+     extension, enter the code, press **Connect**, then the big
+     **"Send to OmniBridge"** button.
+   - The app detects the account automatically and moves on.
+4. Copy the **Base URL** and **API key** the wizard shows you into your
+   tool of choice. Done.
+
+![Pairing step in the setup wizard](docs/screenshots/wizard-pairing.png)
+
+> The installer is currently unsigned, so Windows SmartScreen may show a
+> warning on first run ("More info" → "Run anyway"). Code signing is on the
+> roadmap.
+
+### Option B — Run the server yourself
+
+For Linux/macOS, Docker, or if you just prefer a terminal:
 
 ```bash
-git clone https://github.com/exelite-dev/Free-Gemini-pro-API
-cd Free-Gemini-pro-API
-
-# Install dependencies
+git clone https://github.com/sxrnumber16-crypto/omnibridge-hardened.git
+cd omnibridge-hardened
 pip install -r requirements.txt
 
-# Configure
-cp .env.example .env
-# Edit .env: set ADMIN_PASSWORD and ADMIN_SECRET_KEY
-
-# Run
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+export ADMIN_PASSWORD='a-long-strong-password'          # 12+ characters
+export ADMIN_SECRET_KEY='a-long-random-secret-32chars+'  # 32+ characters
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://localhost:8000/admin` → login (`admin` / `changeme`) → add your Gemini account.
-
-### Docker Compose
+Or with Docker:
 
 ```bash
-docker compose up -d
+docker compose up -d   # publishes on 127.0.0.1 only
 ```
 
-### Docker (single container)
+The server **refuses to start** if `ADMIN_PASSWORD` is missing/weak or
+`ADMIN_SECRET_KEY` is shorter than 32 characters — that's deliberate.
+See [`.env.example`](.env.example) for all options and
+[`HARDENED.md`](HARDENED.md) for the full security rundown.
+
+## Usage
+
+Point any OpenAI-compatible tool at your local endpoint:
+
+- **Base URL:** `http://127.0.0.1:8000/v1`
+- **API key:** the one created in the app/dashboard (`sk-omni-…`)
 
 ```bash
-docker build -t omnibridge .
-docker run -d -p 8000:8000 \
-  -e ADMIN_PASSWORD=mysecretpassword \
-  -e ADMIN_SECRET_KEY=$(openssl rand -hex 32) \
-  -v $(pwd)/data:/app/data \
-  omnibridge
-```
-
-## 🎛️ Configuration
-
-### Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `ADMIN_USERNAME` | `admin` | Admin dashboard username |
-| `ADMIN_PASSWORD` | `changeme` | Admin dashboard password (**change this!**) |
-| `ADMIN_SECRET_KEY` | `supersecretkey` | Session signing key (use a long random string) |
-| `GEMINI_ENABLED` | `true` | Enable Gemini provider |
-| `DATABASE_PATH` | `./data/omnibridge.db` | SQLite database path |
-| `PORT` | `8000` | Server port |
-| `LOG_LEVEL` | `info` | Logging verbosity |
-
-All settings can also be configured in [`config.yaml`](config.yaml).
-
-## 📡 API Reference
-
-### Authentication
-
-All API endpoints require a Bearer token:
-
-```
-Authorization: Bearer sk-omni-<your-key>
-```
-
-Generate keys at `/admin` → **API Keys** tab.
-
-### List Models
-
-```bash
-GET /v1/models
-Authorization: Bearer sk-omni-...
-```
-
-Returns all models for currently enabled providers.
-
-### Chat Completions (OpenAI format)
-
-```bash
-POST /v1/chat/completions
-Content-Type: application/json
-Authorization: Bearer sk-omni-...
-
-{
-  "model": "gemini-3.6-flash",
-  "messages": [{"role": "user", "content": "Hello!"}],
-  "stream": true
-}
-```
-
-**Available Gemini models:**
-| Model ID | Description |
-|----------|-------------|
-| `gemini-3.6-flash` | Fastest all-rounder (recommended default) |
-| `gemini-3.1-pro` | Advanced reasoning, math & code |
-| `gemini-pro-extended` | Extended thinking / deep reasoning |
-| `gemini-3.5-flash-lite` | Ultra-fast, minimal latency |
-| `gemini-3-pro` | Gemini 3 Pro |
-| `gemini-3-flash` | Gemini 3 Flash |
-| `gemini-2.5-pro` | Gemini 2.5 Pro |
-| `gemini-2.5-flash` | Gemini 2.5 Flash |
-| `gemini-1.5-pro` | Gemini 1.5 Pro |
-| `gemini-1.5-flash` | Gemini 1.5 Flash |
-
-### Messages (Anthropic format)
-
-```bash
-POST /anthropic/v1/messages
-Content-Type: application/json
-Authorization: Bearer sk-omni-...
-
-{
-  "model": "gemini-3.6-flash",
-  "messages": [{"role": "user", "content": "Hello!"}],
-  "max_tokens": 2048
-}
-```
-
-### cURL Example
-
-```bash
-curl http://localhost:8000/v1/chat/completions \
-  -H "Authorization: Bearer sk-omni-xxxx" \
+curl http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer sk-omni-YOUR-KEY" \
   -H "Content-Type: application/json" \
-  -d '{"model":"gemini-3.6-flash","messages":[{"role":"user","content":"Say hello"}],"stream":false}'
+  -d '{
+    "model": "gemini-2.5-flash",
+    "messages": [{"role": "user", "content": "Hello from my own computer"}]
+  }'
 ```
 
-## 🛠️ Admin Dashboard
+An Anthropic-compatible endpoint is available too (`/v1/messages` with an
+`x-api-key` header), so tools built for either API style can connect.
+Works with ForgeAgent, Cursor, OpenCode-style coding agents, and anything
+else that lets you set a custom base URL.
 
-Access at `http://localhost:8000/admin`
+**Context limits:** OmniBridge itself stores no conversation memory — your
+tool sends the history with each request, and the real limit is whatever
+the underlying web account accepts. Context-window numbers in
+`config.yaml` come from upstream claims and are **not verified**; treat
+long-context use as experimental.
 
-| Tab | Description |
-|-----|-------------|
-| **Dashboard** | Live request volume chart, success rate, latency, provider health |
-| **Accounts** | Add/edit/delete Gemini accounts, test connections |
-| **Cookie Guide** | Step-by-step cookie extraction guide with screenshots |
-| **API Keys** | Generate `sk-omni-...` keys, revoke old keys |
-| **Integration** | Copy-ready config for Cursor IDE, NextChat, Python scripts |
-| **Playground** | Live streaming chat — test any model directly |
-| **Deploy Guide** | Hosting instructions for Render, Hugging Face, VPS |
+## Security
 
-## 🍪 Getting Gemini Credentials
+This project started as an audit. The upstream code worked, but shipped
+with defaults that were dangerous to install as-is. What was changed here:
 
-1. Log into [gemini.google.com](https://gemini.google.com) with your Google account
-2. Open DevTools (`F12`) → **Application** tab → **Cookies** → `gemini.google.com`
-3. Copy the values of `__Secure-1PSID` and `__Secure-1PSIDTS`
-4. Go to Admin Dashboard → **Accounts** → add them
+| Upstream default | OmniBridge (this repo) |
+|---|---|
+| Extension sent your Gemini/ChatGPT cookies to the **author's server** by default (hardcoded server + key, auto-sync on) | Extension talks only to `127.0.0.1:8000`, no hardcoded key, auto-sync **off** by default |
+| Seeded default API keys (`sk-test`, …) | No default keys; you create your own |
+| Default admin password `changeme`, weak default secret | Server won't start without a strong password + 32-char secret |
+| Session cookies stored **plaintext** in SQLite | Fernet-encrypted at rest (`enc:v1:` values) |
+| Unauthenticated `/google/*` open proxy | Requires a valid OmniBridge API key |
+| Bound to `0.0.0.0`, CORS `*` with credentials | `127.0.0.1` only, local-origin CORS |
 
-> **Tip:** The admin panel has a built-in visual guide with screenshots under the **Cookie Guide** tab.
+Pairing codes are single-use, expire in 5 minutes, and burn after a few
+wrong guesses. Details in [`HARDENED.md`](HARDENED.md) and
+[`SECURITY.md`](SECURITY.md).
 
-## 🚢 One-Click Deploy
+One thing to protect: the desktop app's `config.json` (in your app-data
+folder) contains your admin password and secret key. **Never share it**
+with anyone, including in bug reports or screenshots.
 
-### Render (Recommended — Free)
+## Honest warnings
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/exelite-dev/Free-Gemini-pro-API)
+- **Terms-of-service risk.** Using web-session cookies this way is outside
+  Google/OpenAI/DeepSeek's terms and can get accounts restricted or
+  banned. **Use throwaway accounts, never your main one.** This is a
+  personal-use tool; you carry the risk.
+- **A session cookie is full account access.** Anyone who gets it can act
+  as you on that account. That's why storage is encrypted and everything
+  stays on localhost — keep it that way.
+- **Cookies expire.** When a provider rotates or invalidates a session,
+  re-pair or re-sync from the extension.
+- **Not yet battle-tested.** The hardening, pairing flow, and desktop app
+  are smoke-tested end-to-end locally, but the project has not yet been
+  proven over weeks of real-account use. Expect rough edges; please report
+  them.
 
-1. Fork this repository
-2. Click the button above (or go to [render.com](https://dashboard.render.com) → New → Web Service → connect your fork)
-3. Set runtime to **Docker**
-4. Add environment variables: `ADMIN_PASSWORD`, `ADMIN_SECRET_KEY`
-5. Click **Create Web Service** — your proxy is live!
-
-### Railway
-
-[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template?template=https://github.com/exelite-dev/Free-Gemini-pro-API)
-
-### VPS / Self-Hosted
-
-```bash
-git clone https://github.com/exelite-dev/Free-Gemini-pro-API
-cd Free-Gemini-pro-API
-cp .env.example .env
-nano .env  # set ADMIN_PASSWORD and ADMIN_SECRET_KEY
-docker compose up -d --build
-```
-
-### Hugging Face Spaces (Docker SDK)
-
-1. Create a new Space → SDK: **Docker**
-2. Push or upload the project files
-3. In the Dockerfile, change `EXPOSE 8000` to `EXPOSE 7860` and update the CMD port accordingly
-4. Set Space Secrets for `ADMIN_PASSWORD` and `ADMIN_SECRET_KEY`
-
-## 📁 Project Structure
+## Architecture
 
 ```
-OmniBridge/
-├── app/
-│   ├── main.py              # FastAPI app factory + lifespan
-│   ├── config.py            # Config (env + YAML, single source of truth)
-│   ├── database.py          # Async SQLite (accounts, keys, metrics)
-│   ├── models.py            # Pydantic schemas (OpenAI + Anthropic)
-│   ├── auth.py              # API key + admin session auth
-│   ├── providers/
-│   │   ├── base.py          # Abstract provider + exceptions
-│   │   ├── pool.py          # Round-robin account pool + failover
-│   │   ├── registry.py      # Provider registry
-│   │   └── gemini/
-│   │       ├── engine.py    # curl-cffi TLS, cookie auth, streaming
-│   │       └── cookie_refresh.py  # Background auto-refresh task
-│   ├── routes/
-│   │   ├── openai.py        # /v1/chat/completions, /v1/models
-│   │   ├── anthropic.py     # /anthropic/v1/messages
-│   │   ├── google_proxy.py  # /google/* pass-through proxy
-│   │   └── admin.py         # Admin REST API + SPA serving
-│   └── admin/
-│       ├── static/css/      # Glassmorphic design system
-│       └── templates/       # Admin SPA (Jinja2 + vanilla JS)
-├── tests/
-│   └── test_app.py          # Unit & integration tests
-├── config.yaml              # Default provider/model config
-├── .env.example             # Environment variable template
-├── requirements.txt
-├── Dockerfile               # Multi-stage build
-├── docker-compose.yml
-├── render.yaml              # Render Blueprint
-├── README.md
-└── README.fa.md             # Persian README
+desktop/            Tauri 2 app — SolidJS + TypeScript + Tailwind UI,
+                    Rust shell, system tray, first-run wizard
+  server_launcher.py  PyInstaller entry point for the bundled server
+app/                FastAPI server (the actual bridge)
+  providers/          Gemini / ChatGPT / DeepSeek web-session engines
+  routes/             OpenAI + Anthropic API, admin API, pairing
+  admin/              Admin dashboard web UI
+chrome-extension/   OmniBridge Connect — pairing + cookie sync
+docs/screenshots/   App screenshots used in this README
+config.yaml         Model catalogue and provider settings
 ```
 
-## 🔒 Security Notes
+The desktop app bundles the Python server as a sidecar binary
+(PyInstaller), starts/stops it for you, and keeps its data (SQLite DB,
+logs, config) in your per-user app-data folder. The CI build smoke-tests
+the bundled server before packaging, so a broken sidecar can't ship
+silently.
 
-- **Change** `ADMIN_PASSWORD` and `ADMIN_SECRET_KEY` before any public deployment
-- Never commit `.env` to version control (it's in `.gitignore`)
-- In production, run behind a reverse proxy (nginx / Caddy) with TLS termination
-- The default `sk-test` key is for local development only — revoke or replace it in production
-- Gemini cookies are stored encrypted-equivalent in SQLite; rotate them via the admin panel periodically
+## Changelog
 
-## 🧪 Running Tests
+See [CHANGELOG.md](CHANGELOG.md).
 
-```bash
-pip install pytest pytest-anyio
-python -m pytest tests/ -v
-```
+## Credits
 
-<br><br>
+OmniBridge is based on
+[exelite-dev/Free-Gemini-pro-API](https://github.com/exelite-dev/Free-Gemini-pro-API)
+(MIT). The provider engines and API translation layer come from there;
+this fork adds the security hardening, the desktop app, the pairing
+extension redesign, and the Bangla/English experience. The original
+[LICENSE](LICENSE) is retained.
+
+## Contributing
+
+Issues and pull requests are welcome — especially new provider engines,
+real-world usage reports, and translations. If you find a security issue,
+please read [SECURITY.md](SECURITY.md) first and don't include real
+cookies, keys, or `config.json` contents in reports.
+
+---
+
 <div align="center">
-<img src="docs/art.jpg" alt="OmniBridge Art" width="500">
+<sub>Built by Salman · Personal-use tool · Use throwaway accounts</sub>
 </div>
-
-## 📄 License
-
-MIT License — see [LICENSE](LICENSE) for details.
-
-## 📢 Community
-
-- **Telegram:** [@Config_Vortex55](https://t.me/Config_Vortex55) — updates, tips, and support
