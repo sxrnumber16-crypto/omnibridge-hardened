@@ -56,6 +56,7 @@ impl Config {
 struct AppState {
     config: Mutex<Config>,
     child: Mutex<Option<Child>>,
+    data_dir: Mutex<Option<PathBuf>>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -174,6 +175,23 @@ fn start_server_internal(app: &AppHandle, state: &AppState) -> Result<(), String
         .map_err(|e| format!("Could not find app data directory: {e}"))?;
     fs::create_dir_all(&data_dir)
         .map_err(|e| format!("Could not create app data directory: {e}"))?;
+    *lock(&state.data_dir) = Some(data_dir.clone());
+
+    // Capture sidecar output (including PyInstaller bootloader errors,
+    // which happen before any Python logging exists) into the app-data
+    // log file so failures are diagnosable from the UI error banner.
+    let log_file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(data_dir.join("omnibridge-server.log"))
+        .ok();
+    let (stdout_cfg, stderr_cfg) = match log_file {
+        Some(file) => match file.try_clone() {
+            Ok(clone) => (Stdio::from(file), Stdio::from(clone)),
+            Err(_) => (Stdio::from(file), Stdio::null()),
+        },
+        None => (Stdio::null(), Stdio::null()),
+    };
 
     let mut cmd = Command::new(&binary);
     cmd.env("ADMIN_USERNAME", "admin")
@@ -183,8 +201,8 @@ fn start_server_internal(app: &AppHandle, state: &AppState) -> Result<(), String
         .env("PORT", cfg.port.to_string())
         .env("DATABASE_PATH", data_dir.join("omnibridge.db"))
         .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
+        .stdout(stdout_cfg)
+        .stderr(stderr_cfg);
     #[cfg(windows)]
     cmd.creation_flags(CREATE_NO_WINDOW);
 
@@ -192,7 +210,37 @@ fn start_server_internal(app: &AppHandle, state: &AppState) -> Result<(), String
         .spawn()
         .map_err(|e| format!("Could not start the server: {e}"))?;
     *lock(&state.child) = Some(child);
+
+    // PyInstaller onefile sidecars can die instantly on a runtime import
+    // error; catch that here and surface the log instead of letting the
+    // UI discover a dead server at the next step.
+    std::thread::sleep(Duration::from_millis(1200));
+    if !child_running(state) {
+        let tail = server_log_tail(state);
+        return Err(if tail.is_empty() {
+            "The server exited immediately after starting.".to_string()
+        } else {
+            format!(
+                "The server exited immediately after starting.\n--- server log ---\n{tail}"
+            )
+        });
+    }
     Ok(())
+}
+
+/// Last ~15 lines of the sidecar log, for surfacing startup failures
+/// in the UI instead of a bare "server is not running".
+fn server_log_tail(state: &AppState) -> String {
+    let dir = lock(&state.data_dir).clone();
+    let Some(dir) = dir else {
+        return String::new();
+    };
+    let Ok(text) = fs::read_to_string(dir.join("omnibridge-server.log")) else {
+        return String::new();
+    };
+    let lines: Vec<&str> = text.lines().collect();
+    let start = lines.len().saturating_sub(15);
+    lines[start..].join("\n")
 }
 
 fn stop_server_internal(state: &AppState) {
@@ -248,10 +296,17 @@ fn admin_login(state: &AppState) -> Result<(String, u16), String> {
     if !cfg.configured() {
         return Err("OmniBridge is not set up yet.".to_string());
     }
-    if !wait_for_health(cfg.port, Duration::from_secs(15)) {
-        return Err(
-            "The server is not running. Start it first, then try again.".to_string(),
-        );
+    // First start of a PyInstaller onefile binary can take a while
+    // (self-extraction + antivirus scan), so wait generously.
+    if !wait_for_health(cfg.port, Duration::from_secs(60)) {
+        let tail = server_log_tail(state);
+        return Err(if tail.is_empty() {
+            "The server is not running. Start it first, then try again.".to_string()
+        } else {
+            format!(
+                "The server is not running. Start it first, then try again.\n--- server log ---\n{tail}"
+            )
+        });
     }
     let agent = ureq::AgentBuilder::new()
         .timeout(Duration::from_secs(10))
@@ -415,6 +470,19 @@ async fn add_gemini_account(
 }
 
 #[tauri::command]
+async fn start_pairing(state: State<'_, AppState>) -> Result<String, String> {
+    // Ask the server for a short-lived 6-digit pairing code that the
+    // user types into the Chrome extension. The code itself is only
+    // shown in the UI; it is never logged here.
+    let result = admin_post(&state, "/admin/api/pair/start", serde_json::json!({}))?;
+    result
+        .get("code")
+        .and_then(|v| v.as_str())
+        .map(|s| s.to_string())
+        .ok_or_else(|| "Server did not return a pairing code.".to_string())
+}
+
+#[tauri::command]
 async fn list_accounts(state: State<'_, AppState>) -> Result<serde_json::Value, String> {
     admin_get(&state, "/admin/api/accounts")
 }
@@ -521,9 +589,14 @@ pub fn run() {
         .manage(AppState {
             config: Mutex::new(Config::default()),
             child: Mutex::new(None),
+            data_dir: Mutex::new(None),
         })
         .setup(|app| {
             let handle = app.handle().clone();
+            if let Ok(dir) = handle.path().app_data_dir() {
+                let state = app.state::<AppState>();
+                *lock(&state.data_dir) = Some(dir);
+            }
             let cfg = load_config(&handle);
             let configured = cfg.configured();
             {
@@ -554,6 +627,7 @@ pub fn run() {
             create_api_key,
             add_gemini_account,
             list_accounts,
+            start_pairing,
             open_dashboard
         ])
         .run(tauri::generate_context!())
