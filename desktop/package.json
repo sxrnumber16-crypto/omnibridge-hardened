@@ -1,1 +1,28 @@
-{"description":"OmniBridge desktop app (Tauri shell around the hardened OmniBridge server)","devDependencies":{"@tauri-apps/cli":"^2"},"name":"omnibridge-desktop","private":true,"scripts":{"tauri":"tauri"},"version":"1.0.0"}
+{
+  "name": "omnibridge-desktop",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "description": "OmniBridge desktop app (Tauri shell around the hardened OmniBridge server) — SolidJS + TypeScript + Tailwind CSS UI, the OpenCode stack.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@tauri-apps/api": "^2.13.0",
+    "solid-js": "^1.9.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@tauri-apps/cli": "^2",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7",
+    "vite-plugin-solid": "^2.11.0"
+  }
+}
