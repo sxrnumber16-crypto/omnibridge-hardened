@@ -313,13 +313,13 @@ fn admin_get(state: &AppState, path: &str) -> Result<serde_json::Value, String> 
 // ── Commands ─────────────────────────────────────────────────────────────────
 
 #[tauri::command]
-async fn get_state(state: State<'_, AppState>) -> serde_json::Value {
+async fn get_state(state: State<'_, AppState>) -> Result<serde_json::Value, String> {
     let cfg = lock(&state.config).clone();
-    serde_json::json!({
+    Ok(serde_json::json!({
         "configured": cfg.configured(),
         "running": child_running(&state),
         "port": cfg.port,
-    })
+    }))
 }
 
 #[tauri::command]
@@ -358,9 +358,9 @@ async fn stop_server(state: State<'_, AppState>) -> Result<(), String> {
 }
 
 #[tauri::command]
-async fn server_health(state: State<'_, AppState>) -> bool {
+async fn server_health(state: State<'_, AppState>) -> Result<bool, String> {
     let port = lock(&state.config).port;
-    health_check(port)
+    Ok(health_check(port))
 }
 
 #[tauri::command]
