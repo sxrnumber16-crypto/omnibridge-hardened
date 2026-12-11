@@ -71,8 +71,13 @@ def main() -> None:
 
     import uvicorn
 
+    # Import the ASGI app object directly (not the "app.main:app" string):
+    # uvicorn's string import cannot find the app package inside a
+    # PyInstaller bundle, which made the sidecar exit immediately.
+    from app.main import app as fastapi_app
+
     uvicorn.run(
-        "app.main:app",
+        fastapi_app,
         host=host,
         port=port,
         log_level="info",
