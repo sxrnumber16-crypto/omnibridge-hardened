@@ -28,7 +28,7 @@ jobs:
 
       - name: Build server sidecar with PyInstaller
         run: >
-          pyinstaller --onefile --noconsole
+          pyinstaller --onefile --noconsole --paths .
           --name omnibridge-server-x86_64-pc-windows-msvc
           --add-data "app/admin;app/admin"
           --add-data "config.yaml;."
