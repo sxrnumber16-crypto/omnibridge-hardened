@@ -1,299 +1,191 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <title>OmniBridge Auto-Sync</title>
-  <style>
-    @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
-
-    :root {
-      --bg-main: #090d16;
-      --bg-card: rgba(30, 41, 59, 0.7);
-      --border-color: rgba(255, 255, 255, 0.08);
-      --accent-cyan: #38bdf8;
-      --accent-blue: #2563eb;
-      --accent-green: #10b981;
-      --accent-red: #ef4444;
-      --text-muted: #94a3b8;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Vazirmatn', -apple-system, sans-serif;
-    }
-
-    body {
-      width: 350px;
-      padding: 16px;
-      background: var(--bg-main);
-      color: #f8fafc;
-      font-size: 13px;
-      user-select: none;
-    }
-
-    /* Header */
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-color);
-    }
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .logo-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
-    }
-    .logo-badge img {
-      width: 20px;
-      height: 20px;
-    }
-    .header h1 {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: #f1f5f9;
-      letter-spacing: -0.2px;
-    }
-    .header .version {
-      font-size: 10px;
-      color: var(--accent-cyan);
-      background: rgba(56, 189, 248, 0.1);
-      padding: 2px 6px;
-      border-radius: 999px;
-      direction: ltr;
-    }
-
-    /* Status Banner */
-    .status-card {
-      background: var(--bg-card);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-    .status-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .status-row:last-child {
-      margin-bottom: 0;
-    }
-    .status-label {
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
-    .badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
-    .badge-green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-    .badge-red { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-    .badge-yellow { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-
-    /* Cookie Inspection Section */
-    .section-title {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .cookie-list {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .cookie-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11.5px;
-    }
-    .cookie-name {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-family: monospace;
-      direction: ltr;
-      color: #cbd5e1;
-    }
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-    }
-    .dot-green { background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); }
-    .dot-red { background: var(--accent-red); box-shadow: 0 0 6px var(--accent-red); }
-
-    .open-link {
-      font-size: 10.5px;
-      color: var(--accent-cyan);
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .open-link:hover {
-      text-decoration: underline;
-    }
-
-    /* Form Fields */
-    .form-group {
-      margin-bottom: 10px;
-    }
-    label {
-      display: block;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-    input {
-      width: 100%;
-      padding: 7px 10px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid #334155;
-      border-radius: 7px;
-      color: #f8fafc;
-      font-size: 12px;
-      direction: ltr;
-      text-align: left;
-      transition: border-color 0.2s;
-    }
-    input:focus {
-      outline: none;
-      border-color: var(--accent-cyan);
-    }
-
-    /* Action Button */
-    .btn-sync {
-      width: 100%;
-      padding: 10px;
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
-      transition: all 0.2s ease;
-      margin-top: 6px;
-    }
-    .btn-sync:hover {
-      opacity: 0.95;
-      transform: translateY(-1px);
-    }
-    .btn-sync:disabled {
-      background: #334155;
-      box-shadow: none;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    /* Toast */
-    #toast-msg {
-      margin-top: 10px;
-      font-size: 11px;
-      text-align: center;
-      display: none;
-      padding: 6px;
-      border-radius: 6px;
-    }
-  </style>
-</head>
-<body>
-  <!-- Header -->
-  <div class="header">
-    <div class="header-left">
-      <div class="logo-badge">
-        <img src="icons/icon48.png" alt="Logo" />
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <title>OmniBridge</title>
+    <style>
+      /* OpenCode-neutral dark: ink ramp, hairline borders, one blue accent. */
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        width: 340px;
+        background: #161616;
+        color: #fafafa;
+        font-family: "Inter", ui-sans-system, system-ui, -apple-system, "Segoe UI",
+          "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+        font-size: 13px;
+      }
+      header {
+        display: flex; align-items: center; gap: 8px;
+        padding: 12px 14px; border-bottom: 0.5px solid rgb(255 255 255 / 0.08);
+        background: #080808;
+      }
+      .logo {
+        width: 22px; height: 22px; border-radius: 5px; background: #3b5cf6;
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.25);
+      }
+      .brand { font-weight: 600; font-size: 13px; letter-spacing: -0.01em; }
+      .brand-sub { color: #808080; font-size: 11px; }
+      .spacer { flex: 1; }
+      .lang-toggle {
+        display: flex; background: #242424; border-radius: 6px; padding: 2px;
+        box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.08);
+      }
+      .lang-toggle button {
+        border: 0; background: transparent; color: #aeaeae; cursor: pointer;
+        height: 22px; padding: 0 9px; border-radius: 5px; font-size: 12px; font-weight: 500;
+        font-family: inherit;
+      }
+      .lang-toggle button.active { background: #3a3a3a; color: #fafafa; }
+      main { padding: 14px; }
+      .card {
+        background: #242424; border-radius: 8px; padding: 4px 14px;
+        box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.08);
+      }
+      .row {
+        display: flex; align-items: center; gap: 10px; padding: 11px 0;
+        border-bottom: 0.5px solid rgb(255 255 255 / 0.1);
+      }
+      .row:last-child { border-bottom: none; }
+      .dot { width: 8px; height: 8px; border-radius: 9999px; background: #5c5c5c; flex-shrink: 0; }
+      .dot.on { background: #6bd586; animation: pulse 1.2s ease-in-out infinite; }
+      .dot.warn { background: #f2cf76; }
+      @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+      .row-main { flex: 1; min-width: 0; }
+      .row-title { font-size: 13px; font-weight: 530; line-height: 16px; }
+      .row-desc { font-size: 12px; color: #aeaeae; line-height: 17px; }
+      h2 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+      .sub { color: #aeaeae; font-size: 12px; line-height: 18px; margin-bottom: 12px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        height: 34px; padding: 0 14px; border: 0; border-radius: 6px; cursor: pointer;
+        background: #2e2e2e; color: #fafafa; font-size: 13px; font-weight: 500;
+        font-family: inherit; box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+        transition: background 120ms ease;
+      }
+      .btn:hover:not(:disabled) { background: #3a3a3a; }
+      .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+      .btn-primary { background: #3b5cf6; color: #fff; box-shadow: none; }
+      .btn-primary:hover:not(:disabled) { background: #3250df; }
+      .btn-big { width: 100%; height: 42px; font-size: 14px; font-weight: 600; border-radius: 8px; }
+      .btn-danger-ghost { background: transparent; box-shadow: none; color: #f17471; }
+      .btn-danger-ghost:hover:not(:disabled) { background: #461516; }
+      #pair-code {
+        width: 100%; height: 52px; text-align: center;
+        font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+        font-size: 26px; font-weight: 600; letter-spacing: 0.35em; text-indent: 0.35em;
+        background: #161616; color: #fafafa; border: 0; border-radius: 8px;
+        box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.1); outline: none;
+      }
+      #pair-code:focus { box-shadow: inset 0 0 0 1px #3b5cf6; }
+      .msg { margin-top: 10px; font-size: 12px; line-height: 18px; display: none; }
+      .msg.err { display: block; color: #f17471; }
+      .msg.ok { display: block; color: #6bd586; }
+      .section { margin-top: 14px; }
+      .switch {
+        position: relative; width: 36px; height: 20px; border-radius: 9999px;
+        background: #3a3a3a; border: 0; cursor: pointer; flex-shrink: 0;
+        transition: background 120ms ease;
+      }
+      .switch::after {
+        content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+        border-radius: 9999px; background: #eeeeee; transition: transform 120ms ease;
+      }
+      .switch[aria-checked="true"] { background: #3b5cf6; }
+      .switch[aria-checked="true"]::after { transform: translateX(16px); }
+      .spinner {
+        display: inline-block; width: 13px; height: 13px; border-radius: 9999px;
+        border: 2px solid rgb(255 255 255 / 0.25); border-top-color: currentColor;
+        animation: spin 700ms linear infinite; vertical-align: -2px;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .check-pop { display: inline-block; animation: pop 300ms ease; }
+      @keyframes pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+      .foot { margin-top: 12px; text-align: center; color: #808080; font-size: 11px; line-height: 16px; }
+      [hidden] { display: none !important; }
+      @media (prefers-reduced-motion: reduce) {
+        .dot.on, .spinner, .check-pop { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none">
+          <path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="#fff" />
+        </svg>
       </div>
       <div>
-        <h1>همگام‌ساز خودکار کوکی</h1>
+        <div class="brand">OmniBridge</div>
+        <div class="brand-sub" id="brand-sub"></div>
       </div>
-    </div>
-    <span class="version">v1.1</span>
-  </div>
-
-  <!-- Status Card -->
-  <div class="status-card">
-    <div class="status-row">
-      <span class="status-label">وضعیت اتصال به سرور:</span>
-      <span id="sync-badge" class="badge badge-yellow">در حال بررسی...</span>
-    </div>
-    <div class="status-row">
-      <span class="status-label">آخرین سینک موفق:</span>
-      <span id="last-sync-time" style="color: #cbd5e1; direction: ltr; font-size: 11px;">-</span>
-    </div>
-  </div>
-
-  <!-- Detected Cookies in Browser -->
-  <div class="section-title">وضعیت کوکی‌های موجود در مرورگر شما</div>
-  <div class="cookie-list">
-    <div class="cookie-item">
-      <div class="cookie-name">
-        <span id="dot-psid" class="dot dot-red"></span>
-        <span>__Secure-1PSID</span>
+      <div class="spacer"></div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="lang-bn" type="button">বাংলা</button>
+        <button id="lang-en" type="button">English</button>
       </div>
-      <span id="val-psid" style="font-size: 10px; color: var(--text-muted); direction: ltr;">یافت نشد</span>
-    </div>
-    <div class="cookie-item">
-      <div class="cookie-name">
-        <span id="dot-psidts" class="dot dot-red"></span>
-        <span>__Secure-1PSIDTS</span>
+    </header>
+
+    <main>
+      <div class="card" id="status-card">
+        <div class="row">
+          <span class="dot" id="dot-server"></span>
+          <div class="row-main">
+            <div class="row-title" id="st-server-title"></div>
+            <div class="row-desc" id="st-server-desc"></div>
+          </div>
+        </div>
+        <div class="row">
+          <span class="dot" id="dot-gemini"></span>
+          <div class="row-main">
+            <div class="row-title">Gemini</div>
+            <div class="row-desc" id="st-gemini-desc"></div>
+          </div>
+        </div>
+        <div class="row">
+          <span class="dot" id="dot-chatgpt"></span>
+          <div class="row-main">
+            <div class="row-title">ChatGPT</div>
+            <div class="row-desc" id="st-chatgpt-desc"></div>
+          </div>
+        </div>
       </div>
-      <span id="val-psidts" style="font-size: 10px; color: var(--text-muted); direction: ltr;">یافت نشد</span>
-    </div>
-    <div style="margin-top: 3px; display: flex; justify-content: flex-end;">
-      <a class="open-link" id="link-open-gemini">🔗 باز کردن gemini.google.com</a>
-    </div>
-  </div>
 
-  <!-- Server Config -->
-  <div class="form-group">
-    <label for="server-url">آدرس سرور OmniBridge (Render):</label>
-    <input id="server-url" type="text" placeholder="http://127.0.0.1:8000" />
-  </div>
+      <section id="pair-section" class="section" hidden>
+        <h2 id="pair-title"></h2>
+        <p class="sub" id="pair-sub"></p>
+        <input id="pair-code" inputmode="numeric" autocomplete="one-time-code"
+               maxlength="6" placeholder="••••••" aria-label="Pairing code" />
+        <div style="height:10px"></div>
+        <button class="btn btn-primary btn-big" id="btn-connect" type="button"></button>
+        <div class="msg" id="pair-msg"></div>
+      </section>
 
-  <div class="form-group">
-    <label for="api-key">کلید امنیتی API Key:</label>
-    <input id="api-key" type="password" placeholder="sk-omni-..." />
-  </div>
+      <section id="send-section" class="section" hidden>
+        <button class="btn btn-primary btn-big" id="btn-send" type="button"></button>
+        <div class="msg" id="send-msg"></div>
 
-  <!-- Sync Button -->
-  <button id="sync-btn" class="btn-sync">
-    <span>🔄</span>
-    <span>همگام‌سازی فوری کوکی‌ها</span>
-  </button>
+        <div class="card section">
+          <div class="row">
+            <div class="row-main">
+              <div class="row-title" id="auto-title"></div>
+              <div class="row-desc" id="auto-desc"></div>
+            </div>
+            <button class="switch" id="auto-switch" type="button" role="switch" aria-checked="false"></button>
+          </div>
+          <div class="row">
+            <div class="row-main">
+              <div class="row-title" id="last-title"></div>
+              <div class="row-desc" id="last-desc"></div>
+            </div>
+            <button class="btn btn-danger-ghost" id="btn-disconnect" type="button"></button>
+          </div>
+        </div>
+      </section>
 
-  <div id="toast-msg"></div>
+      <p class="foot" id="foot"></p>
+    </main>
 
-  <script src="popup.js"></script>
-</body>
+    <script src="popup.js"></script>
+  </body>
 </html>

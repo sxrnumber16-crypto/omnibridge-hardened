@@ -36,15 +36,16 @@ async function getChatGptToken() {
 
 // ── Server Sync Execution ───────────────────────────────────────────────────
 
-async function syncAllToServer() {
+async function syncAllToServer(manual = false) {
   const { serverUrl, apiKey, autoSyncEnabled } = await chrome.storage.local.get({
     serverUrl: "http://127.0.0.1:8000",
     apiKey: "",
     autoSyncEnabled: false
   });
 
-  if (!autoSyncEnabled) {
-    console.log("[OmniBridge Auto-Sync] Sync is disabled in settings.");
+  if (!manual && !autoSyncEnabled) {
+    // Automatic sync is opt-in (default OFF). A manual "send" from the
+    // popup always works once paired.
     return { success: false, reason: "disabled" };
   }
 
@@ -175,7 +176,64 @@ chrome.runtime.onStartup.addListener(() => {
 // Messaging from Popup UI
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.action === "manual_sync") {
-    syncAllToServer().then((res) => sendResponse(res));
+    syncAllToServer(true).then((res) => sendResponse(res));
+    return true;
+  }
+  if (msg.action === "pair") {
+    // Exchange the 6-digit code shown in the desktop app for this
+    // extension's own API key. Only ever talks to the local server.
+    (async () => {
+      const base = "http://127.0.0.1:8000";
+      try {
+        const resp = await fetch(`${base}/admin/api/pair/claim`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: String(msg.code || "").trim() }),
+        });
+        if (!resp.ok) {
+          sendResponse({ success: false, status: resp.status });
+          return;
+        }
+        const data = await resp.json();
+        if (!data.api_key) {
+          sendResponse({ success: false, status: 0 });
+          return;
+        }
+        await chrome.storage.local.set({ serverUrl: base, apiKey: data.api_key });
+        sendResponse({ success: true });
+      } catch (e) {
+        sendResponse({ success: false, status: 0, error: "unreachable" });
+      }
+    })();
+    return true;
+  }
+  if (msg.action === "check_status") {
+    (async () => {
+      const stored = await chrome.storage.local.get({
+        serverUrl: "http://127.0.0.1:8000",
+        apiKey: "",
+        autoSyncEnabled: false,
+        lastSyncTime: null,
+        syncStatus: null,
+      });
+      let serverUp = false;
+      try {
+        const resp = await fetch(`${stored.serverUrl.replace(/\/+$/, "")}/health`);
+        serverUp = resp.ok;
+      } catch (e) {
+        serverUp = false;
+      }
+      const [gem, cgp] = await Promise.all([getGeminiCookies(), getChatGptToken()]);
+      sendResponse({
+        serverUp,
+        paired: !!stored.apiKey,
+        autoSyncEnabled: !!stored.autoSyncEnabled,
+        lastSyncTime: stored.lastSyncTime,
+        syncStatus: stored.syncStatus,
+        gemini: { loggedIn: !!(gem.secure_1psid && gem.secure_1psidts) },
+        chatgpt: { loggedIn: !!cgp },
+      });
+    })();
     return true;
   }
   if (msg.action === "check_cookies") {
@@ -184,13 +242,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         gemini: {
           hasPsid: !!gem.secure_1psid,
           hasPsidts: !!gem.secure_1psidts,
-          psidPreview: gem.secure_1psid ? gem.secure_1psid.slice(0, 10) + "..." : null,
-          psidtsPreview: gem.secure_1psidts ? gem.secure_1psidts.slice(0, 10) + "..." : null,
         },
-        chatgpt: {
-          hasToken: !!cgp,
-          tokenPreview: cgp ? cgp.slice(0, 10) + "..." : null,
-        }
+        chatgpt: { hasToken: !!cgp },
       });
     });
     return true;

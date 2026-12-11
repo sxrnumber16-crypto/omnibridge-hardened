@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "OmniBridge Auto-Sync",
-  "version": "1.1.0",
-  "description": "همگام‌سازی خودکار و پس‌زمینه کوکی‌های Google Gemini و توکن‌های ChatGPT به سرور OmniBridge جهت جلوگیری ۱۰۰٪ از سوختن و انقضای سشن‌ها.",
+  "name": "OmniBridge Connect",
+  "version": "1.2.0",
+  "description": "এক ক্লিকে Gemini/ChatGPT অ্যাকাউন্ট OmniBridge app-এ যোগ করুন — pairing code দিয়ে connect করে পাঠান। শুধু আপনার নিজের কম্পিউটারের সার্ভারেই পাঠায়।",
   "permissions": [
     "cookies",
     "storage",
@@ -26,7 +26,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "OmniBridge Auto-Sync",
+    "default_title": "OmniBridge Connect",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
