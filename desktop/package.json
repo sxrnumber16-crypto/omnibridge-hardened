@@ -1,0 +1,1 @@
+{"description":"OmniBridge desktop app (Tauri shell around the hardened OmniBridge server)","devDependencies":{"@tauri-apps/cli":"^2"},"name":"omnibridge-desktop","private":true,"scripts":{"tauri":"tauri"},"version":"1.0.0"}
