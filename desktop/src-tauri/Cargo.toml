@@ -1,6 +1,6 @@
 [package]
 name = "omnibridge-desktop"
-version = "1.0.0"
+version = "1.0.1"
 description = "OmniBridge desktop app"
 edition = "2021"
 

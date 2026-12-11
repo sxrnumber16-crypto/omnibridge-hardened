@@ -1,1 +1,39 @@
-{"$schema":"https://schema.tauri.app/config/2","app":{"security":{"csp":null},"windows":[{"height":720,"minHeight":560,"minWidth":720,"title":"OmniBridge","width":980}],"withGlobalTauri":true},"build":{"frontendDist":"../src"},"bundle":{"active":true,"externalBin":["binaries/omnibridge-server"],"icon":["icons/32x32.png","icons/128x128.png","icons/128x128@2x.png","icons/icon.ico"],"targets":"all"},"identifier":"com.salman.omnibridge","productName":"OmniBridge","version":"1.0.0"}
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "security": {
+      "csp": null
+    },
+    "windows": [
+      {
+        "height": 720,
+        "minHeight": 560,
+        "minWidth": 720,
+        "title": "OmniBridge",
+        "width": 980
+      }
+    ]
+  },
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "bundle": {
+    "active": true,
+    "externalBin": [
+      "binaries/omnibridge-server"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "targets": "all"
+  },
+  "identifier": "com.salman.omnibridge",
+  "productName": "OmniBridge",
+  "version": "1.0.1"
+}
